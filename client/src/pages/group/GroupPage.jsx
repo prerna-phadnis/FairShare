@@ -4,12 +4,13 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { deleteGroup, getGroup, getSummary, GROUPS_KEY, groupKeys } from '../../api/groups.js';
 import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
-import { ArrowLeftIcon, CompassIcon, PencilIcon, TrashIcon } from '../../components/Icons.jsx';
+import { ArrowLeftIcon, CompassIcon, PencilIcon, PlusIcon, TrashIcon } from '../../components/Icons.jsx';
 import { PageSpinner } from '../../components/Spinner.jsx';
 import { useToast } from '../../components/Toasts.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { useDocumentTitle } from '../../lib/useDocumentTitle.js';
 import { EditGroupModal } from './EditGroupModal.jsx';
+import { ExpenseFormModal } from './ExpenseFormModal.jsx';
 import { ExpenseList } from './ExpenseList.jsx';
 import './GroupPage.css';
 
@@ -34,7 +35,7 @@ function GroupNotFound() {
   );
 }
 
-function GroupHeader({ group, summary, onEdit, onDelete }) {
+function GroupHeader({ group, summary, onAddExpense, onEdit, onDelete }) {
   return (
     <header className="group-header">
       <Link to="/" className="back-link">
@@ -48,6 +49,10 @@ function GroupHeader({ group, summary, onEdit, onDelete }) {
           {group.description && <p className="group-description">{group.description}</p>}
         </div>
         <div className="group-header-actions">
+          <button type="button" className="btn btn-primary" onClick={onAddExpense}>
+            <PlusIcon />
+            Add expense
+          </button>
           <button type="button" className="btn btn-secondary" onClick={onEdit}>
             <PencilIcon />
             Edit group
@@ -84,6 +89,8 @@ export default function GroupPage() {
   const toast = useToast();
   const [editing, setEditing] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  // null while closed; { expense: null } to add one, { expense } to edit it.
+  const [expenseForm, setExpenseForm] = useState(null);
 
   const groupQuery = useQuery({
     queryKey: groupKeys.detail(groupId),
@@ -146,6 +153,7 @@ export default function GroupPage() {
       <GroupHeader
         group={group}
         summary={summaryQuery.data}
+        onAddExpense={() => setExpenseForm({ expense: null })}
         onEdit={() => setEditing(true)}
         onDelete={() => {
           deleteMutation.reset();
@@ -155,12 +163,24 @@ export default function GroupPage() {
 
       <div className="group-layout">
         <div className="group-main">
-          <ExpenseList group={group} />
+          <ExpenseList
+            group={group}
+            onAddExpense={() => setExpenseForm({ expense: null })}
+            onEditExpense={(expense) => setExpenseForm({ expense })}
+          />
         </div>
         <aside className="group-sidebar" aria-label="Balances and members" />
       </div>
 
       {editing && <EditGroupModal group={group} onClose={() => setEditing(false)} />}
+      {expenseForm && (
+        <ExpenseFormModal
+          key={expenseForm.expense?.id ?? 'new'}
+          group={group}
+          expense={expenseForm.expense}
+          onClose={() => setExpenseForm(null)}
+        />
+      )}
 
       <ConfirmDialog
         open={confirmingDelete}
