@@ -203,6 +203,41 @@ textarea {
   background: var(--color-surface-muted);
 }
 
+.btn-danger {
+  color: var(--color-on-primary);
+  background: var(--color-danger);
+}
+
+.btn-danger:hover:not(:disabled) {
+  color: var(--color-on-primary);
+  background: var(--color-danger-hover);
+}
+
+/* A destructive action that shouldn't shout: outlined, red text. */
+.btn-danger-quiet {
+  color: var(--color-danger);
+  background: var(--color-surface);
+  border-color: rgb(180 35 24 / 0.35);
+}
+
+.btn-danger-quiet:hover:not(:disabled) {
+  color: var(--color-danger-hover);
+  background: var(--color-danger-soft);
+}
+
+.btn-sm {
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+}
+
+/* A square button holding only an icon; it must have an aria-label. */
+.btn-icon {
+  width: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0;
+}
+
 .btn-link {
   min-height: auto;
   padding: 0;
