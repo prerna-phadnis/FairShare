@@ -70,8 +70,22 @@ export function formatMoney(minor, currency = 'INR') {
   if (!Number.isSafeInteger(minor)) {
     throw new TypeError(`formatMoney expects an integer number of minor units, got ${minor}`);
   }
-  // Build the exact decimal string ("-1250.50") rather than dividing by 100.
+  return formatterFor(currency).format(toDecimalString(minor));
+}
+
+/** The exact decimal string for minor units ("-1250.50"), built without dividing by 100. */
+function toDecimalString(minor) {
   const digits = String(Math.abs(minor)).padStart(3, '0');
-  const decimal = `${minor < 0 ? '-' : ''}${digits.slice(0, -2)}.${digits.slice(-2)}`;
-  return formatterFor(currency).format(decimal);
+  return `${minor < 0 ? '-' : ''}${digits.slice(0, -2)}.${digits.slice(-2)}`;
+}
+
+/**
+ * Minor units as the text to put back in an amount box when editing: 125050 -> "1250.50",
+ * 125000 -> "1250". No grouping or symbol, and parseAmount reads it back to the same number.
+ */
+export function toAmountInput(minor) {
+  if (!Number.isSafeInteger(minor) || minor < 0) {
+    throw new TypeError(`toAmountInput expects a non-negative integer number of minor units, got ${minor}`);
+  }
+  return toDecimalString(minor).replace(/\.00$/, '');
 }
