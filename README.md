@@ -18,8 +18,6 @@ A full-stack MERN application, built with the **Code0** AI engineering workspace
 
 [Screenshots](#screenshots) · [Architecture](#architecture) · [Run it locally](#getting-started) · [Testing](#testing) · [Code0 experience](#code0-usage-experience)
 
-<!-- TODO(deploy): add "Live demo: https://…" here once the app is hosted. -->
-
 </div>
 
 > **Try it:** log in with the demo account **`demo@fairshare.app`** / **`Demo@1234`**, or click **Use demo account** on the login page. Run `npm run seed` first when running locally.
@@ -261,15 +259,6 @@ Open **http://localhost:5173** and click **Use demo account**.
 | `npm test` | All server and client tests |
 | `npm run test:coverage -w server` | API tests with a coverage report |
 | `npm run build` then `npm start` | Production: Express serves the API and the built app on port 5000 |
-
-### Deploy to Render
-
-The repo includes a [`render.yaml`](render.yaml) Blueprint for a single free web service:
-
-1. Create a free **MongoDB Atlas** cluster, add a database user, allow access from `0.0.0.0/0`, and copy the connection string.
-2. In **Render**, choose **New → Blueprint** and select this repository.
-3. Paste the connection string as `MONGODB_URI`. `JWT_SECRET` is generated automatically.
-4. Create the demo account from your machine: `MONGODB_URI="<atlas-uri>" JWT_SECRET=any-32-character-or-longer-string npm run seed`
 
 ## API reference
 

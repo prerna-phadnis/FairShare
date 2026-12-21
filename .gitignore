@@ -7,5 +7,3 @@ coverage/
 *.log
 .DS_Store
 
-# Personal working notes (remove this line to publish the playbook)
-CODE0_PLAYBOOK.md
