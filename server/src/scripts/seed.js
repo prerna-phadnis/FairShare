@@ -53,15 +53,15 @@ const DEMO_GROUPS = [
     name: 'Goa Trip',
     description: 'Long weekend in North Goa',
     currency: 'INR',
-    members: ['Diya', 'Kabir', 'Meera'],
+    members: ['Diya', 'Ram', 'Meera'],
     expenses: [
-      { description: 'Flights to Goa', amount: 2_400_000, category: 'travel', paidBy: 'Aarav', daysAgo: 26, ...equal('Aarav', 'Diya', 'Kabir', 'Meera') }, // ₹24,000
-      { description: 'Villa, 3 nights', amount: 1_800_000, category: 'stay', paidBy: 'Kabir', daysAgo: 25, ...byPercentage({ Aarav: 30, Diya: 30, Kabir: 20, Meera: 20 }) }, // ₹18,000
-      { description: 'Groceries for the villa', amount: 128_775, category: 'groceries', paidBy: 'Aarav', daysAgo: 25, ...equal('Aarav', 'Diya', 'Kabir', 'Meera') }, // ₹1,287.75
-      { description: 'Beach shack dinner', amount: 345_050, category: 'food', paidBy: 'Diya', daysAgo: 24, ...equal('Aarav', 'Diya', 'Kabir', 'Meera') }, // ₹3,450.50
-      { description: 'Scooter rental', amount: 210_000, category: 'travel', paidBy: 'Meera', daysAgo: 24, ...exact({ Aarav: 70_000, Kabir: 70_000, Meera: 70_000 }) }, // ₹2,100
-      { description: 'Water sports at Calangute', amount: 600_000, category: 'entertainment', paidBy: 'Diya', daysAgo: 23, ...exact({ Diya: 200_000, Kabir: 200_000, Meera: 200_000 }) }, // ₹6,000
-      { description: 'Seafood thali lunch', amount: 499_900, category: 'food', paidBy: 'Kabir', daysAgo: 22, ...byPercentage({ Aarav: 33.33, Kabir: 33.33, Meera: 33.34 }) }, // ₹4,999
+      { description: 'Flights to Goa', amount: 2_400_000, category: 'travel', paidBy: 'Aarav', daysAgo: 26, ...equal('Aarav', 'Diya', 'Ram', 'Meera') }, // ₹24,000
+      { description: 'Villa, 3 nights', amount: 1_800_000, category: 'stay', paidBy: 'Ram', daysAgo: 25, ...byPercentage({ Aarav: 30, Diya: 30, Ram: 20, Meera: 20 }) }, // ₹18,000
+      { description: 'Groceries for the villa', amount: 128_775, category: 'groceries', paidBy: 'Aarav', daysAgo: 25, ...equal('Aarav', 'Diya', 'Ram', 'Meera') }, // ₹1,287.75
+      { description: 'Beach shack dinner', amount: 345_050, category: 'food', paidBy: 'Diya', daysAgo: 24, ...equal('Aarav', 'Diya', 'Ram', 'Meera') }, // ₹3,450.50
+      { description: 'Scooter rental', amount: 210_000, category: 'travel', paidBy: 'Meera', daysAgo: 24, ...exact({ Aarav: 70_000, Ram: 70_000, Meera: 70_000 }) }, // ₹2,100
+      { description: 'Water sports at Calangute', amount: 600_000, category: 'entertainment', paidBy: 'Diya', daysAgo: 23, ...exact({ Diya: 200_000, Ram: 200_000, Meera: 200_000 }) }, // ₹6,000
+      { description: 'Seafood thali lunch', amount: 499_900, category: 'food', paidBy: 'Ram', daysAgo: 22, ...byPercentage({ Aarav: 33.33, Ram: 33.33, Meera: 33.34 }) }, // ₹4,999
       { description: 'Souvenirs at Anjuna market', amount: 85_000, category: 'shopping', paidBy: 'Meera', daysAgo: 21, ...exact({ Meera: 50_000, Diya: 35_000 }) }, // ₹850
     ],
     settlements: [{ from: 'Meera', to: 'Aarav', amount: 500_000, note: 'UPI', daysAgo: 18 }], // ₹5,000

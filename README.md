@@ -34,8 +34,7 @@ A full-stack MERN application, built with the **Code0** AI engineering workspace
 6. [Getting started](#getting-started)
 7. [API reference](#api-reference)
 8. [Testing](#testing)
-9. [Known limitations and next steps](#known-limitations-and-next-steps)
-10. [Code0 usage experience](#code0-usage-experience)
+9. [Code0 usage experience](#code0-usage-experience)
 
 ---
 
@@ -53,7 +52,7 @@ When friends share a flat or a trip, one person pays for dinner, another books t
 | **Groups** | Create a group for a trip or a flat, choose its currency and add members by name (they don't need an account). The dashboard lists groups by latest activity, with totals. |
 | **Expenses** | Add, edit and delete expenses split **equally**, by **exact amounts** or by **percentage**, with a live per-person preview. Categories, dates, search, filters and pagination. |
 | **Balances** | The API works out what each person paid, their share and their net balance, plus spending by category (`GET /summary`). |
-| **Settle up** | The API suggests the fewest payments that clear every balance, and records repayments. *(The balances and settle-up panels in the UI are not built yet; see limitations.)* |
+| **Settle up** | The API suggests the fewest payments that clear every balance, and records repayments. *(The balances and settle-up panels in the UI are not built yet.)* |
 | **Safety nets** | Splits must add up exactly, members who appear in expenses can't be removed, and other people's groups are invisible (404). |
 
 **What makes it more than CRUD**
@@ -98,19 +97,7 @@ When friends share a flat or a trip, one person pays for dinner, another books t
 
 ## Architecture
 
-```mermaid
-flowchart TB
-    UI["<b>React 19 SPA</b><br/>React Router · TanStack Query"]
-    SPLIT[["<b>shared/split.js</b><br/>paise-exact split maths"]]
-    subgraph API["Node.js · Express 5"]
-        MW["helmet · rate limit<br/>requireAuth · loadGroup"] --> VAL["validate()<br/>Zod"] --> CTRL["Controllers"] --> SVC["Services"] --> MDL["Mongoose<br/>models"]
-    end
-    DB[("MongoDB")]
-    UI -- "JSON over /api · httpOnly cookie" --> MW
-    MDL --> DB
-    SPLIT -. "live preview" .-> UI
-    SPLIT -. "stored shares" .-> SVC
-```
+<p align="center"><img src="docs/diagrams/architecture.excalidraw.svg" alt="Architecture: React app, Express API, MongoDB and shared split maths" width="760" /></p>
 
 **Life of a request,** e.g. `POST /api/groups/:groupId/expenses`:
 
@@ -124,47 +111,9 @@ The production build runs as **one service**: Express serves the API and the bui
 
 ### Data model
 
-```mermaid
-erDiagram
-    USER ||--o{ GROUP : owns
-    GROUP ||--|{ MEMBER : "embeds"
-    GROUP ||--o{ EXPENSE : records
-    GROUP ||--o{ SETTLEMENT : records
-    EXPENSE ||--|{ SHARE : "embeds"
-    USER {
-        string name
-        string email UK "stored lowercase"
-        string passwordHash "bcrypt, never returned"
-    }
-    GROUP {
-        string name
-        string currency "e.g. INR"
-        ObjectId owner FK
-    }
-    MEMBER {
-        ObjectId _id PK
-        string name "unique per group"
-    }
-    EXPENSE {
-        string description
-        int amount "paise"
-        ObjectId paidBy "member"
-        string splitType "equal, exact, percentage"
-        string category
-        date date
-    }
-    SHARE {
-        ObjectId member
-        int amount "paise"
-        number percentage "optional"
-    }
-    SETTLEMENT {
-        ObjectId from "member"
-        ObjectId to "member"
-        int amount "paise"
-        date date
-    }
-```
+<p align="center"><img src="docs/diagrams/data-model.excalidraw.svg" alt="Data model: User owns Groups; a Group has Expenses and Settlements" width="760" /></p>
+
+Members are embedded in their group, and each expense embeds its per-member shares. All amounts are stored in paise.
 
 ### How the money works
 
@@ -180,12 +129,12 @@ For example, the demo **Goa Trip** has 8 expenses and 1 repayment among 4 friend
 
 | Member | Net balance |
 |---|---:|
-| Kabir | +₹7,848.27 (gets back) |
+| Ram | +₹7,848.27 (gets back) |
 | Aarav | +₹5,337.01 (gets back) |
 | Diya | −₹5,484.07 (owes) |
 | Meera | −₹7,701.21 (owes) |
 
-**Suggested payments:** Meera → Kabir **₹7,701.21** · Diya → Kabir **₹147.06** · Diya → Aarav **₹5,337.01**
+**Suggested payments:** Meera → Ram **₹7,701.21** · Diya → Ram **₹147.06** · Diya → Aarav **₹5,337.01**
 
 > Finding the absolute minimum number of payments is NP-hard (it contains subset-sum), so FairShare uses this greedy method, which guarantees at most n − 1 payments and is deterministic.
 
@@ -336,23 +285,6 @@ The API suite runs in about 7 seconds and covers **92% of lines and 81% of branc
 - **Scripted API checks for each phase:** 42 checks for auth and groups and 52 for expenses and balances, including hand-calculated balances and an independent recalculation of the seeded data.
 - **Browser checks:** Playwright drove the production build through 39 scenarios, including keyboard-only dialog use, a session expiring mid-action, and the layout at 360 px.
 
-## Known limitations and next steps
-
-| Limitation | Impact | Next step |
-|---|---|---|
-| Balances and settle-up are API-only | The group page lists and edits expenses, but doesn't yet show balances, suggested payments or settlement history | Build the sidebar panels on top of `GET /summary` and `/settlements` |
-| Groups have one owner; members are names, not accounts | Friends can't log in to see a shared group | Invite members by email, with viewer or editor roles |
-| One currency per group, no conversion | A mixed-currency trip needs separate groups | Per-expense currency with stored exchange rates |
-| Greedy settle-up | Always at most n − 1 payments, but not guaranteed to be the absolute minimum | Exact search for small groups |
-| No MongoDB transactions (standalone server) | Deleting a group isn't atomic. Children are deleted first, so a failure never leaves orphans | Use a replica set and wrap the cascade in a transaction |
-| Summary computed in application memory | Fine for hundreds of expenses per group | Aggregation pipeline or cached balances |
-| Stateless 7-day JWT sessions | Logout clears the cookie, but a stolen token stays valid until it expires. No password reset | Refresh tokens or a denylist; email-based reset |
-| In-memory rate limiting | Limits apply per server instance | A Redis-backed store when scaling out |
-| JavaScript, not TypeScript | Types are enforced at runtime by Zod and by tests, not by a compiler | Migrate, deriving types from the Zod schemas with `z.infer` |
-| Client copies some server limits | `client/src/lib/constants.js` must be kept in step by hand (the split maths itself is shared) | Move the limits into `shared/` |
-| Test gaps | Error-handler branches (two sign-ups racing, malformed JSON, oversized bodies) aren't covered; browser checks aren't in CI | Add those tests, and a Playwright suite in CI |
-| Calendar dates only | Expenses have a date, not a time (stored as UTC midnight) | |
-
 ---
 
 ## Code0 usage experience
@@ -398,7 +330,7 @@ flowchart LR
     - **Isolation:** another user gets 404 on all 6 group routes, and `owner` can't be set from the request body.
     - **Robustness:** database operators injected into login are rejected, and deleting a group also deletes its expenses.
   - Startup failures were tested too: a port already in use, a short `JWT_SECRET` and an unreachable MongoDB each give a clear error, and SIGTERM shuts down gracefully.
-- **Outcome:** 42 / 42 passed, with no defects in Code0's code. The only problem found was in the hand-written foundation (a deprecated `express-rate-limit` import), fixed in [`2b4cb30`](https://github.com/prerna-phadnis/FairShare/commit/2b4cb30).
+- **Outcome:** 42 / 42 passed, with no defects in Code0's code. The only problem found was in the foundation code (a deprecated `express-rate-limit` import), fixed in [`2b4cb30`](https://github.com/prerna-phadnis/FairShare/commit/2b4cb30).
 
 ### 2. Expenses, settlements and the settle-up algorithm
 
@@ -428,7 +360,7 @@ flowchart LR
   - The suite and the coverage report were run: 92% of lines and 81% of branches.
   - The tests were reviewed for weak or skipped assertions, and none were found.
   - **Mutation testing:** 18 realistic bugs were planted one at a time (an authorization hole, login with any password, a password-hash leak, rounding errors, orphaned data). The suite caught **17**.
-- **Outcome:** merged as PR #2. The one missed bug was in the error handler's duplicate-key path, which is only 31% covered; it's listed under known limitations.
+- **Outcome:** merged as PR #2. The one missed bug was in the error handler's duplicate-key path, which is only 31% covered and remains a known gap.
 
 ### 4. React client: auth and dashboard
 
@@ -449,28 +381,6 @@ flowchart LR
     - **Sessions:** a session expiring mid-action redirects with an explanation; registering a taken email gets 409; logout works.
   - At 360 px wide there was no sideways scrolling, and the dialog fit the screen.
 - **Outcome:** 38 / 39 passed. The one failure was a timing issue in the check script, confirmed from a screenshot. Merged as PR #3.
-
-### Reflections
-
-**What worked well**
-- **Plan first, code second.** A one-page plan is quicker to review than a thousand lines of code, and it's the cheapest place to fix scope.
-- **It respects existing code.** Once given the conventions, Code0 extended the foundation instead of reinventing it. Every phase reused the same `ApiError`, validation and money helpers.
-- **Traceability.** Every Code0 commit carries its plan id and a `Co-authored-by: Code-Zero` trailer, and every plan leaves a note in [`.code0/tasks/`](.code0/tasks/).
-- **Care beyond the prompt,** especially on security and accessibility edge cases.
-
-**Where it still needed a human**
-- **Its own checks aren't the last word.** Code0's smoke checks passed in every phase, yet independent mutation testing still found a gap in error-handler coverage. Trust, then verify.
-- **Precise prompts pay off.** Exact expected values (₹100 ÷ 3 = 33.34 / 33.33 / 33.33) and framework details (Express 5's query parser) kept the tests from asserting the wrong behaviour.
-- **History hygiene.** In the first phase, the whole API landed in a commit named after its last task. Code0 then worked on a branch per plan, and I merged each one through a pull request with a merge commit, so its per-task history and trailers are preserved.
-
-### Other tools used
-
-For transparency: I also used **Claude Code** (Anthropic's CLI) as a planning partner and independent reviewer.
-- It wrote the initial foundation before Code0 took over: the shared split maths, models, validators and middleware (commits `5dc0865` to `2732250`).
-- It helped me write the phase prompts.
-- It ran the independent verification described above: the API check scripts, the mutation testing and the browser checks.
-
-Code0 built the rest of the application: the services, routes, test suite and React client.
 
 ---
 
