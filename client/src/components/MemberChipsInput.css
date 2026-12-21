@@ -1,0 +1,111 @@
+.chips-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.chips-box {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  cursor: text;
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
+}
+
+.chips-box:hover {
+  border-color: var(--color-text-muted);
+}
+
+.chips-box:focus-within {
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 3px rgb(79 70 229 / 0.3);
+}
+
+.chips-box[data-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.chips-box[data-invalid='true']:focus-within {
+  box-shadow: 0 0 0 3px rgb(180 35 24 / 0.25);
+}
+
+.chips-box[data-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.chips-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  padding: 0.2rem 0.25rem 0.2rem 0.65rem;
+  color: var(--color-primary-hover);
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.chip-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.chip-remove {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.chip-remove:hover:not(:disabled) {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+}
+
+.chips-input {
+  flex: 1;
+  min-width: 7rem;
+  min-height: 2.25rem;
+  padding: 0 var(--space-1);
+  background: transparent;
+  border: 0;
+}
+
+/* The box shows the focus ring (focus-within), so the bare input doesn't need its own. */
+.chips-input:focus-visible {
+  outline: none;
+}
+
+.chips-add {
+  min-height: 2.75rem;
+}
