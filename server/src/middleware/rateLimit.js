@@ -1,4 +1,4 @@
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { isTest } from '../config/env.js';
 
 const tooMany = (message) => ({ error: { message } });
