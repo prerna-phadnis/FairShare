@@ -269,7 +269,7 @@ The repo includes a [`render.yaml`](render.yaml) Blueprint for a single free web
 1. Create a free **MongoDB Atlas** cluster, add a database user, allow access from `0.0.0.0/0`, and copy the connection string.
 2. In **Render**, choose **New → Blueprint** and select this repository.
 3. Paste the connection string as `MONGODB_URI`. `JWT_SECRET` is generated automatically.
-4. After the first deploy, open the service's **Shell** and run `npm run seed` to create the demo account.
+4. Create the demo account from your machine: `MONGODB_URI="<atlas-uri>" JWT_SECRET=any-32-character-or-longer-string npm run seed`
 
 ## API reference
 
