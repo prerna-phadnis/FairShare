@@ -9,6 +9,8 @@ import {
   memberParamsSchema,
   updateGroupSchema,
 } from '../validators/group.validators.js';
+import { expenseRouter } from './expense.routes.js';
+import { settlementRouter } from './settlement.routes.js';
 
 export const groupRouter = Router();
 
@@ -21,6 +23,7 @@ groupRouter.post('/', validate({ body: createGroupSchema }), groupController.cre
 groupRouter.get('/:groupId', loadGroup, groupController.getGroup);
 groupRouter.patch('/:groupId', loadGroup, validate({ body: updateGroupSchema }), groupController.updateGroup);
 groupRouter.delete('/:groupId', loadGroup, groupController.deleteGroup);
+groupRouter.get('/:groupId/summary', loadGroup, groupController.getSummary);
 
 groupRouter.post('/:groupId/members', loadGroup, validate({ body: addMemberSchema }), groupController.addMember);
 groupRouter.delete(
@@ -29,3 +32,6 @@ groupRouter.delete(
   validate({ params: memberParamsSchema }),
   groupController.removeMember,
 );
+
+groupRouter.use('/:groupId/expenses', loadGroup, expenseRouter);
+groupRouter.use('/:groupId/settlements', loadGroup, settlementRouter);

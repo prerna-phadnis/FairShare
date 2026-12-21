@@ -15,6 +15,11 @@ export function getGroup(req, res) {
   res.json({ group: req.group });
 }
 
+export async function getSummary(req, res) {
+  const summary = await groupService.getGroupSummary(req.group);
+  res.json({ summary });
+}
+
 export async function updateGroup(req, res) {
   const group = await groupService.updateGroup(req.group, req.validated.body);
   res.json({ group });
