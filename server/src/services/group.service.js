@@ -4,6 +4,7 @@ import { Group } from '../models/Group.js';
 import { Settlement } from '../models/Settlement.js';
 import { User } from '../models/User.js';
 import { ApiError } from '../utils/ApiError.js';
+import { buildLedger, netBalance, simplifyDebts } from './balance.service.js';
 
 /** Same limit as the Group model's member name (account names may be up to 60 characters). */
 const MEMBER_NAME_MAX_LENGTH = 40;
@@ -49,6 +50,50 @@ export async function createGroup(ownerId, { name, description, currency, member
     owner: owner._id,
     members: [creatorName, ...others].map((memberName) => ({ name: memberName })),
   });
+}
+
+/** Who paid what, who owes whom, where the money went, and the fewest payments that settle the group. */
+export async function getGroupSummary(group) {
+  const [expenses, settlements] = await Promise.all([
+    Expense.find({ group: group._id }, { amount: 1, paidBy: 1, splits: 1, category: 1 }).lean(),
+    Settlement.find({ group: group._id }, { from: 1, to: 1, amount: 1 }).lean(),
+  ]);
+
+  const names = new Map(group.members.map((member) => [member.id, member.name]));
+  const ledger = buildLedger([...names.keys()], expenses, settlements);
+  const balances = [...ledger].map(([memberId, entry]) => ({
+    memberId,
+    // Members in use can't be removed, so the fallback is only a safety net.
+    name: names.get(memberId) ?? 'Former member',
+    paid: entry.paid,
+    share: entry.share,
+    net: netBalance(entry),
+  }));
+
+  const spentByCategory = new Map();
+  for (const { category, amount } of expenses) {
+    spentByCategory.set(category, (spentByCategory.get(category) ?? 0) + amount);
+  }
+  const byCategory = [...spentByCategory]
+    .map(([category, amount]) => ({ category, amount }))
+    .sort((a, b) => b.amount - a.amount || a.category.localeCompare(b.category));
+
+  return {
+    currency: group.currency,
+    totalSpent: expenses.reduce((total, expense) => total + expense.amount, 0),
+    expenseCount: expenses.length,
+    balances,
+    suggestedSettlements: simplifyDebts(balances.map((balance) => [balance.memberId, balance.net])),
+    byCategory,
+  };
+}
+
+/**
+ * Mark the group as just active, so the dashboard lists it first.
+ * Called after every change to its expenses or settlements.
+ */
+export async function touchGroup(groupId) {
+  await Group.updateOne({ _id: groupId }, { $set: { updatedAt: new Date() } }, { timestamps: false });
 }
 
 /** Only name and description can change: amounts are stored in the group's currency. */
