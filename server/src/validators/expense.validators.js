@@ -25,6 +25,9 @@ export const expenseBodySchema = z
   // Cross-field rules (exact amounts sum to the total, percentages sum to 100, no duplicates)
   // live in shared/split.js so the React form shows exactly the same message.
   .superRefine((expense, ctx) => {
+    // An empty list has already been reported by .min(1) above (Zod still runs this refinement
+    // after that check fails), and getSplitError would report it a second time.
+    if (expense.splits.length === 0) return;
     const message = getSplitError(expense);
     if (message) ctx.addIssue({ code: 'custom', path: ['splits'], message });
   });
