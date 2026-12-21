@@ -85,6 +85,17 @@ function membersError(members) {
   return undefined;
 }
 
+/** The Edit group form: only name and description can change. */
+export function validateGroupDetails({ name, description = '' }) {
+  return dropEmpty({
+    name: textError('Group name', name, { max: LIMITS.groupNameMax }),
+    description:
+      description.trim().length > LIMITS.groupDescriptionMax
+        ? `Description must be at most ${LIMITS.groupDescriptionMax} characters`
+        : undefined,
+  });
+}
+
 /** The New group form: { name, description, currency, members: string[] }. */
 export function validateGroup({ name, description = '', currency, members = [] }) {
   return dropEmpty({
