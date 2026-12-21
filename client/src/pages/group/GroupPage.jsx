@@ -10,6 +10,7 @@ import { useToast } from '../../components/Toasts.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { useDocumentTitle } from '../../lib/useDocumentTitle.js';
 import { EditGroupModal } from './EditGroupModal.jsx';
+import { ExpenseList } from './ExpenseList.jsx';
 import './GroupPage.css';
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
@@ -153,11 +154,9 @@ export default function GroupPage() {
       />
 
       <div className="group-layout">
-        <section className="group-main" aria-labelledby="expenses-heading">
-          <h2 id="expenses-heading" className="section-title">
-            Expenses
-          </h2>
-        </section>
+        <div className="group-main">
+          <ExpenseList group={group} />
+        </div>
         <aside className="group-sidebar" aria-label="Balances and members" />
       </div>
 
